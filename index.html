@@ -45,6 +45,7 @@
   <section class="layout">
     <div class="panel">
       <div class="section-head"><div><div class="section-title">اتاق مطالعه‌ی دونفره</div><div class="small-muted" id="roomCaption">هنوز وارد اتاق نشده‌اید</div></div><span class="room-pill" id="roomCodeLabel">بدون اتاق</span></div>
+      <button class="primary" id="roomDirect" style="display:block;width:100%;margin:0 0 16px;padding:13px">✦ ساخت اتاق / ورود با کد</button>
       <div class="players">
         <div class="player me" id="playerCard0"><span class="crown">♛</span><div class="player-top"><div class="avatar">۱</div><div><div class="player-name" id="name0">نفر اول</div><div class="player-state" id="state0">آماده</div></div></div><div class="time-total" id="total0">۰۰:۰۰:۰۰</div><div class="time-label">زمان مطالعه امروز</div><div class="timer-controls"><button class="primary" id="startBtn">شروع مطالعه</button><button class="secondary" id="pauseBtn" disabled>توقف</button></div></div>
         <div class="player" id="playerCard1"><span class="crown">♛</span><div class="player-top"><div class="avatar">۲</div><div><div class="player-name" id="name1">نفر دوم</div><div class="player-state" id="state1">منتظر ورود</div></div></div><div class="time-total" id="total1">۰۰:۰۰:۰۰</div><div class="time-label">زمان مطالعه امروز</div></div>
@@ -136,8 +137,9 @@
     $('connectionState').textContent=supabase?'آنلاین':'تنظیم نشده';
   }
   function openModal(id){show(id,true)} function closeModal(id){show(id,false)}
-  $('menuOpen').onclick=()=>show('menu',true);$('menuClose').onclick=()=>show('menu',false);
-  $('menu').onclick=e=>{if(e.target===$('menu'))show('menu',false)};
+  $('menuOpen').onclick=()=> $('menu').classList.add('open');$('menuClose').onclick=()=> $('menu').classList.remove('open');
+  $('menu').onclick=e=>{if(e.target===$('menu'))$('menu').classList.remove('open')};
+  $('roomDirect').onclick=()=>openModal('roomModal');
   $('roomMenu').onclick=()=>{show('menu',false);openModal('roomModal')};
   $('settingsMenu').onclick=()=>{show('menu',false);$('supabaseUrl').value=localStorage.getItem('dt_url')||'';$('supabaseKey').value=localStorage.getItem('dt_key')||'';openModal('settingsModal')};
   $('closeRoomModal').onclick=()=>closeModal('roomModal');$('closeSettings').onclick=()=>closeModal('settingsModal');
