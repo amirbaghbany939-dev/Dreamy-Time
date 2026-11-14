@@ -88,7 +88,7 @@
 <div class="modal-back" id="roomModal"><div class="modal">
   <h2>به اتاق دونفره‌ات خوش اومدی</h2><p>یک نام نمایشی انتخاب کن. برای ساخت اتاق، کد دلخواه وارد کن؛ برای پیوستن به اتاق موجود، همان کد را از نفر مقابل بگیر.</p>
   <label class="field-label">نام نمایشی</label><input class="field" id="displayName" maxlength="24" placeholder="مثلاً امیر">
-  <label class="field-label">کد اتاق (۴ تا ۱۲ حرف یا عدد انگلیسی)</label><input class="field" id="roomCode" class="field" maxlength="12" placeholder="مثلاً DREAM24" style="direction:ltr;text-align:left;text-transform:uppercase">
+  <label class="field-label">کد اتاق (۴ تا ۱۲ حرف یا عدد انگلیسی)</label><input class="field" id="roomCode" maxlength="12" placeholder="مثلاً DREAM24" style="direction:ltr;text-align:left;text-transform:uppercase">
   <div class="modal-actions"><button class="primary" id="createRoom">ساخت اتاق</button><button class="secondary" id="joinRoom">ورود به اتاق</button></div>
   <button class="secondary" id="closeRoomModal" style="width:100%;margin-top:9px">فعلاً نه</button>
 </div></div>
@@ -170,7 +170,7 @@
       const row=Array.isArray(data)?data[0]:data;
       if(!row?.room_id)throw new Error('پاسخ اتاق معتبر نبود.');
       roomId=row.room_id;myMemberId=row.member_id;me={display_name:name,user_id:myUid};room={code};
-      localStorage.setItem('dt_last_room',code);closeModal('roomModal');
+      localStorage.setItem('dt_last_room',code);localStorage.setItem('dt_display_name',name);closeModal('roomModal');
       await loadRoom();subscribe();toast(mode==='create'?'اتاق ساخته شد؛ کد را برای نفر دوم بفرست.':'به اتاق پیوستی!');
     }catch(e){toast(e.message||'ورود به اتاق انجام نشد.');}
   }
@@ -182,6 +182,9 @@
     ]);
     if(mr.error)throw mr.error;if(sr.error)throw sr.error;
     members=mr.data||[];states={};(sr.data||[]).forEach(s=>states[s.user_id]=s);
+    const own=states[myUid];
+    if(own){mySeconds=Number(own.total_seconds||0);running=!!own.is_running;startedAt=running&&own.started_at?new Date(own.started_at).getTime():null;}
+    else{mySeconds=0;running=false;startedAt=null;}
     const {data:r}=await supabase.from('rooms').select('code').eq('id',roomId).single();if(r)room=r;
     if(!states[myUid]){const {error}=await supabase.from('study_states').upsert({room_id:roomId,user_id:myUid,total_seconds:0,is_running:false,started_at:null},{onConflict:'room_id,user_id'});if(error)throw error;}
     render();await loadChat();await loadHistory();
@@ -198,13 +201,14 @@
   }
   async function persistTimer(){
     if(!roomId||!supabase)return;
-    const total=Math.floor(currentSeconds());
+    const total=Math.floor(mySeconds);
     const payload={room_id:roomId,user_id:myUid,total_seconds:total,is_running:running,started_at:running?new Date(startedAt).toISOString():null,updated_at:new Date().toISOString()};
     const {error}=await supabase.from('study_states').upsert(payload,{onConflict:'room_id,user_id'});if(error)toast('ذخیره تایمر ناموفق بود: '+error.message);
   }
   $('startBtn').onclick=async()=>{if(running||!roomId)return;running=true;startedAt=Date.now();await persistTimer();render();};
   $('pauseBtn').onclick=async()=>{if(!running)return;mySeconds=currentSeconds();running=false;startedAt=null;await persistTimer();render();};
   setInterval(()=>{if(running)render();},1000);
+  setInterval(()=>{if(running&&roomId&&supabase)persistTimer();},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roomId)loadRoom().catch(()=>{});});
   function appendMessage(m){
     if($('chatMessages').querySelector('.small-muted'))$('chatMessages').innerHTML='';
@@ -229,6 +233,7 @@
   const savedUrl=localStorage.getItem('dt_url'),savedKey=localStorage.getItem('dt_key');
   if(savedUrl&&savedKey){connect(savedUrl,savedKey).then(()=>{$('connectionState').textContent='آماده ورود به اتاق';}).catch(()=>{$('connectionState').textContent='نیازمند تنظیم مجدد';});}
   const last=localStorage.getItem('dt_last_room');if(last)$('roomCode').value=last;
+  if(last){const savedName=localStorage.getItem('dt_display_name');if(savedName)$('displayName').value=savedName;}
   render();
 })();
 </script>
