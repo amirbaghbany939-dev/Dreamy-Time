@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d1c">
+  <title>Dreamy Time — زمانِ دونفره</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#080c19;--panel:rgba(19,27,49,.76);--line:rgba(177,194,255,.13);--muted:#8995b4;--text:#f2f4ff;--gold:#f4ce83;--cyan:#8edcf1;--pink:#d8a5e9;--green:#8ee2bd;--danger:#ff9a9a}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26355e 0%,#10182e 34%,#080c19 74%);color:var(--text);font-family:Vazirmatn,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1px 1px at 10% 20%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 70% 12%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 35% 70%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 88% 63%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 55% 42%,#fff 50%,transparent 60%);background-size:290px 260px}
+    button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{max-width:1100px;margin:auto;padding:22px 18px 70px;position:relative}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#f4d99e,#b68bdb);display:grid;place-items:center;color:#18203a;font-size:21px;box-shadow:0 8px 30px #c5a0e533}.brand-name{font-weight:800;letter-spacing:.4px}.brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+    .top-actions{display:flex;gap:9px;align-items:center}.icon-btn,.soft-btn{background:#ffffff0b;border:1px solid var(--line);border-radius:13px;padding:10px 13px}.icon-btn{font-size:19px;width:43px;height:43px}.soft-btn{font-size:12px;color:#c6cce0}
+    .hero{text-align:center;padding:10px 0 22px}.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:2px}.clock{font-size:clamp(48px,10vw,88px);font-weight:300;letter-spacing:3px;line-height:1.2;margin:12px 0 2px;font-variant-numeric:tabular-nums;text-shadow:0 0 35px #a8c8ff33}.date{font-size:13px;color:#aab4d0}.skyline{display:flex;justify-content:center;gap:18px;margin-top:16px;color:var(--muted);font-size:11px}.skyline span{display:flex;align-items:center;gap:6px}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(16px);box-shadow:0 15px 50px #0002}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.section-title{font-weight:700;font-size:14px}.small-muted{font-size:11px;color:var(--muted)}.room-pill{font-size:11px;padding:6px 10px;border:1px solid var(--line);border-radius:30px;color:var(--cyan)}
+    .players{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{border-radius:18px;padding:16px 13px;background:linear-gradient(145deg,#ffffff0c,#ffffff04);border:1px solid var(--line);min-width:0;position:relative}.player.me{border-color:#8edcf14a}.player-top{display:flex;align-items:center;gap:8px}.avatar{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;background:#8edcf122;color:var(--cyan);font-weight:700}.player:nth-child(2) .avatar{background:#d8a5e922;color:var(--pink)}.player-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-state{font-size:10px;color:var(--muted);margin-top:2px}.crown{position:absolute;top:-13px;left:14px;font-size:20px;filter:drop-shadow(0 0 8px #ffdb85aa);display:none}.player.leader .crown{display:block}.time-total{font-size:25px;font-weight:500;direction:ltr;text-align:center;margin:17px 0 4px;font-variant-numeric:tabular-nums}.time-label{text-align:center;color:var(--muted);font-size:10px}
+    .timer-controls{display:flex;justify-content:center;gap:8px;margin-top:15px}.primary{background:linear-gradient(120deg,#e9ca8b,#c8a8e8);color:#161b2c;border-radius:12px;padding:10px 19px;font-size:12px;font-weight:800;box-shadow:0 7px 22px #d6b7e522}.secondary{background:#ffffff0b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px}.primary:disabled,.secondary:disabled{opacity:.4;cursor:not-allowed}
+    .below{display:grid;grid-template-columns:1.1fr .9fr;gap:15px;margin-top:15px}.chat-box{height:230px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:2px 1px 12px}.msg{max-width:85%;padding:9px 12px;border-radius:13px;background:#ffffff0b;border:1px solid var(--line);font-size:12px;align-self:flex-start;word-break:break-word}.msg.mine{align-self:flex-end;background:#8edcf118;border-color:#8edcf12b}.msg-meta{font-size:9px;color:var(--muted);margin-top:4px}.chat-form{display:flex;gap:8px}.chat-form input,.field{background:#080d1c;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;min-width:0;outline:none}.chat-form input{flex:1;font-size:12px}.field{width:100%;margin-top:6px}.chat-form input:focus,.field:focus{border-color:#8edcf177}
+    .history-list{display:flex;flex-direction:column;gap:8px;max-height:235px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 11px;border-radius:12px;background:#ffffff08;font-size:11px}.history-row b{font-weight:600}.history-row span{color:var(--muted)}
+    .menu{position:fixed;inset:0;background:#02040bcc;z-index:10;display:none;justify-content:flex-start}.menu.open{display:flex}.drawer{width:min(330px,88vw);height:100%;background:#10182d;border-left:1px solid var(--line);padding:25px;box-shadow:20px 0 60px #0007}.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.drawer-item{display:flex;width:100%;text-align:right;padding:14px 10px;background:transparent;border-bottom:1px solid var(--line);font-size:13px;color:#d9def0;gap:10px}
+    .modal-back{position:fixed;inset:0;background:#02040bd9;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modal-back.show{display:flex}.modal{width:min(440px,100%);background:#121b32;border:1px solid var(--line);border-radius:22px;padding:23px;box-shadow:0 25px 80px #0009}.modal h2{font-size:18px;margin:0 0 8px}.modal p{font-size:12px;color:var(--muted);line-height:2}.field-label{font-size:11px;color:#b7c2df;display:block;margin-top:13px}.modal-actions{display:flex;gap:8px;margin-top:20px}.modal-actions button{flex:1}.notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202c49;border:1px solid #ffffff20;border-radius:14px;padding:11px 16px;font-size:12px;z-index:40;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 35px #0008}.notice.show{display:block}.foot{text-align:center;color:#687493;font-size:10px;margin-top:22px}
+    .weather{font-size:11px;color:var(--muted);padding:8px 11px;border:1px solid var(--line);border-radius:12px}.online-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:5px}.offline-dot{background:var(--danger)}
+    @media(max-width:720px){.layout,.below{grid-template-columns:1fr}.hero{padding-top:0}.panel{padding:16px}.app{padding:16px 12px 50px}.clock{letter-spacing:1px}.players{gap:8px}.player{padding:13px 9px}.time-total{font-size:22px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">DREAMY TIME</div><div class="brand-sub">دو نفر، یک مسیرِ روشن</div></div></div>
+    <div class="top-actions"><span class="weather" id="weather">☾ آسمانِ آرام</span><button class="icon-btn" id="menuOpen" aria-label="منو">☰</button></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">YOUR MOMENT • YOUR UNIVERSE</div>
+    <div class="clock" id="clock">۰۰:۰۰:۰۰</div>
+    <div class="date" id="dateLine">در حال دریافت تاریخ…</div>
+    <div class="skyline"><span>☼ طلوع <b id="sunrise">—</b></span><span>☾ غروب <b id="sunset">—</b></span></div>
+  </section>
+
+  <section class="layout">
+    <div class="panel">
+      <div class="section-head"><div><div class="section-title">اتاق مطالعه‌ی دونفره</div><div class="small-muted" id="roomCaption">هنوز وارد اتاق نشده‌اید</div></div><span class="room-pill" id="roomCodeLabel">بدون اتاق</span></div>
+      <div class="players">
+        <div class="player me" id="playerCard0"><span class="crown">♛</span><div class="player-top"><div class="avatar">۱</div><div><div class="player-name" id="name0">نفر اول</div><div class="player-state" id="state0">آماده</div></div></div><div class="time-total" id="total0">۰۰:۰۰:۰۰</div><div class="time-label">زمان مطالعه امروز</div><div class="timer-controls"><button class="primary" id="startBtn">شروع مطالعه</button><button class="secondary" id="pauseBtn" disabled>توقف</button></div></div>
+        <div class="player" id="playerCard1"><span class="crown">♛</span><div class="player-top"><div class="avatar">۲</div><div><div class="player-name" id="name1">نفر دوم</div><div class="player-state" id="state1">منتظر ورود</div></div></div><div class="time-total" id="total1">۰۰:۰۰:۰۰</div><div class="time-label">زمان مطالعه امروز</div></div>
+      </div>
+      <div class="small-muted" style="text-align:center;margin-top:15px" id="leaderText">با ورود هر دو نفر، رقابت شروع می‌شود.</div>
+    </div>
+    <div class="panel">
+      <div class="section-head"><div><div class="section-title">گفت‌وگوی خصوصی</div><div class="small-muted">پیام‌ها فقط برای اعضای همین اتاق</div></div><span class="room-pill" id="chatStatus">آفلاین</span></div>
+      <div class="chat-box" id="chatMessages"><div class="small-muted" style="text-align:center;margin:auto">برای فعال‌شدن چت، وارد اتاق شوید.</div></div>
+      <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="1000" placeholder="پیامت رو بنویس…" autocomplete="off"><button class="primary" type="submit">ارسال</button></form>
+    </div>
+  </section>
+
+  <section class="below">
+    <div class="panel">
+      <div class="section-head"><div class="section-title">گزارش روزهای گذشته</div><span class="small-muted">ذخیره‌شده در اتاق</span></div>
+      <div class="history-list" id="historyList"><div class="small-muted">پس از اتصال آنلاین، گزارش‌ها اینجا نمایش داده می‌شوند.</div></div>
+    </div>
+    <div class="panel">
+      <div class="section-head"><div class="section-title">امروز در یک نگاه</div><span class="small-muted">آمار اتاق</span></div>
+      <div class="history-row"><b>وضعیت اتصال</b><span id="connectionState">نسخه محلی</span></div>
+      <div class="history-row"><b>اعضای حاضر</b><span id="memberCount">۰ از ۲</span></div>
+      <div class="history-row"><b>پیشتاز امروز</b><span id="winnerSummary">—</span></div>
+      <div class="history-row"><b>اختلاف زمان</b><span id="difference">۰۰:۰۰:۰۰</span></div>
+      <p class="small-muted" style="line-height:2;margin:12px 0 0">هر نفر فقط تایمر خودش را کنترل می‌کند. زمان نفر مقابل فقط برای مشاهده نمایش داده می‌شود.</p>
+    </div>
+  </section>
+  <div class="foot">DREAMY TIME · MAKE EVERY MINUTE COUNT</div>
+</div>
+
+<div class="menu" id="menu"><div class="drawer">
+  <div class="drawer-head"><b>منوی Dreamy Time</b><button class="icon-btn" id="menuClose">×</button></div>
+  <button class="drawer-item" id="roomMenu">✦ ساخت اتاق / ورود با کد</button>
+  <button class="drawer-item" id="shareMenu">↗ اشتراک‌گذاری اتاق</button>
+  <button class="drawer-item" id="historyMenu">◷ تازه‌سازی تاریخچه</button>
+  <button class="drawer-item" id="settingsMenu">⚙ تنظیمات اتصال</button>
+  <button class="drawer-item" id="helpMenu">؟ راهنما</button>
+  <p class="small-muted" style="line-height:2;margin-top:22px">نسخه‌ی آنلاین پس از واردکردن تنظیمات سرویس و اجرای فایل SQL فعال می‌شود.</p>
+</div></div>
+
+<div class="modal-back" id="roomModal"><div class="modal">
+  <h2>به اتاق دونفره‌ات خوش اومدی</h2><p>یک نام نمایشی انتخاب کن. برای ساخت اتاق، کد دلخواه وارد کن؛ برای پیوستن به اتاق موجود، همان کد را از نفر مقابل بگیر.</p>
+  <label class="field-label">نام نمایشی</label><input class="field" id="displayName" maxlength="24" placeholder="مثلاً امیر">
+  <label class="field-label">کد اتاق (۴ تا ۱۲ حرف یا عدد انگلیسی)</label><input class="field" id="roomCode" class="field" maxlength="12" placeholder="مثلاً DREAM24" style="direction:ltr;text-align:left;text-transform:uppercase">
+  <div class="modal-actions"><button class="primary" id="createRoom">ساخت اتاق</button><button class="secondary" id="joinRoom">ورود به اتاق</button></div>
+  <button class="secondary" id="closeRoomModal" style="width:100%;margin-top:9px">فعلاً نه</button>
+</div></div>
+
+<div class="modal-back" id="settingsModal"><div class="modal">
+  <h2>تنظیم اتصال آنلاین</h2><p>آدرس پروژه و کلید عمومی Supabase را وارد کن. این دو مقدار برای اتصال مرورگر هستند؛ کلیدهای محرمانه یا service_role را هرگز اینجا وارد نکن.</p>
+  <label class="field-label">Project URL</label><input class="field" id="supabaseUrl" placeholder="https://xxxx.supabase.co" dir="ltr">
+  <label class="field-label">Publishable / anon public key</label><input class="field" id="supabaseKey" placeholder="sb_publishable_… یا eyJ…" dir="ltr">
+  <div class="modal-actions"><button class="primary" id="saveSettings">ذخیره و اتصال</button><button class="secondary" id="closeSettings">بستن</button></div>
+  <p style="font-size:10px">مقادیر در حافظه‌ی همین مرورگر ذخیره می‌شوند. برای نسخه‌ی عمومی بهتر است در فایل تنظیمات انتشار قرار بگیرند.</p>
+</div></div>
+<div class="notice" id="notice"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fa = n => String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const fmt = sec => { sec=Math.max(0,Math.floor(sec||0)); return `${fa(Math.floor(sec/3600))}:${fa(Math.floor(sec%3600/60))}:${fa(sec%60)}`; };
+  const dateKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  let supabase=null, room=null, me=null, members=[], states={}, channel=null, chatChannel=null, running=false, startedAt=null, mySeconds=0, tick=null, localFallback=false;
+  let roomId=null, myUid=null, myMemberId=null;
+  const show = (id,on=true)=>$(id).classList.toggle('show',on);
+  function toast(s){$('notice').textContent=s;show('notice');setTimeout(()=>show('notice',false),3200);}
+  function updateClock(){const d=new Date();$('clock').textContent=fa(d.toLocaleTimeString('en-GB',{hour12:false}));$('dateLine').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(d);}
+  updateClock();setInterval(updateClock,1000);
+  function getElapsed(state){if(!state)return 0;return Number(state.total_seconds||0)+(state.is_running&&state.started_at?Math.max(0,(Date.now()-new Date(state.started_at).getTime())/1000):0);}
+  function currentSeconds(){return mySeconds+(running&&startedAt?(Date.now()-startedAt)/1000:0);}
+  function render(){
+    const meState=states[myUid]||{total_seconds:mySeconds,is_running:running,started_at:startedAt?new Date(startedAt).toISOString():null};
+    const other=members.find(m=>m.user_id!==myUid);
+    const otherState=other?states[other.user_id]:null;
+    const a=currentSeconds(), b=getElapsed(otherState);
+    $('total0').textContent=fmt(a);$('total1').textContent=fmt(b);
+    $('name0').textContent=me?.display_name||'نفر اول';$('name1').textContent=other?.display_name||'منتظر ورود';
+    $('state0').textContent=running?'در حال مطالعه':'آماده';$('state1').textContent=otherState?.is_running?'در حال مطالعه':(other?'آماده':'منتظر ورود');
+    $('startBtn').disabled=running||!roomId;$('pauseBtn').disabled=!running||!roomId;
+    $('memberCount').textContent=`${members.length} از ۲`;$('roomCaption').textContent=roomId?'اتاق آنلاین شما فعال است':'هنوز وارد اتاق نشده‌اید';
+    $('roomCodeLabel').textContent=room?.code||'بدون اتاق';
+    $('chatStatus').textContent=roomId?'متصل':'آفلاین';
+    const diff=Math.abs(a-b);$('difference').textContent=fmt(diff);
+    let leader='مساوی';if(a>b+1)leader=me?.display_name||'نفر اول';else if(b>a+1)leader=other?.display_name||'نفر دوم';
+    $('winnerSummary').textContent=leader;$('leaderText').textContent=leader==='مساوی'?'رقابت نزدیکه؛ فعلاً مساوی هستید.':`♛ ${leader} امروز پیشتازه!`;
+    $('playerCard0').classList.toggle('leader',leader!=='مساوی'&&leader===(me?.display_name||'نفر اول'));
+    $('playerCard1').classList.toggle('leader',leader!=='مساوی'&&leader===(other?.display_name||'نفر دوم'));
+    $('connectionState').textContent=supabase?'آنلاین':'تنظیم نشده';
+  }
+  function openModal(id){show(id,true)} function closeModal(id){show(id,false)}
+  $('menuOpen').onclick=()=>show('menu',true);$('menuClose').onclick=()=>show('menu',false);
+  $('menu').onclick=e=>{if(e.target===$('menu'))show('menu',false)};
+  $('roomMenu').onclick=()=>{show('menu',false);openModal('roomModal')};
+  $('settingsMenu').onclick=()=>{show('menu',false);$('supabaseUrl').value=localStorage.getItem('dt_url')||'';$('supabaseKey').value=localStorage.getItem('dt_key')||'';openModal('settingsModal')};
+  $('closeRoomModal').onclick=()=>closeModal('roomModal');$('closeSettings').onclick=()=>closeModal('settingsModal');
+  $('helpMenu').onclick=()=>toast('برای اتصال دونفره، ابتدا تنظیمات Supabase را وارد کنید و فایل SQL پروژه را اجرا کنید.');
+  $('historyMenu').onclick=()=>{show('menu',false);loadHistory()};
+  $('shareMenu').onclick=async()=>{show('menu',false);if(!room?.code)return toast('اول وارد یک اتاق شو.');const text=`بیا به اتاق Dreamy Time من وصل شو. کد اتاق: ${room.code}`;try{if(navigator.share)await navigator.share({title:'Dreamy Time',text,url:location.href});else{await navigator.clipboard.writeText(text);toast('کد اتاق کپی شد.');}}catch(e){}};
+  async function connect(url,key){
+    if(!window.supabase?.createClient)throw new Error('کتابخانه اتصال بارگذاری نشده؛ اینترنت را بررسی کن.');
+    supabase=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true},realtime:{params:{eventsPerSecond:10}}});
+    const {data,error}=await supabase.auth.getSession();if(error)throw error;
+    if(!data.session){const r=await supabase.auth.signInAnonymously();if(r.error)throw r.error;}
+    const {data:userData}=await supabase.auth.getUser();myUid=userData.user.id;
+    $('connectionState').textContent='اتصال برقرار شد';return true;
+  }
+  $('saveSettings').onclick=async()=>{
+    const url=$('supabaseUrl').value.trim(),key=$('supabaseKey').value.trim();
+    if(!url.startsWith('https://')||!key){toast('آدرس و کلید عمومی را کامل وارد کن.');return;}
+    try{await connect(url,key);localStorage.setItem('dt_url',url);localStorage.setItem('dt_key',key);closeModal('settingsModal');toast('اتصال آنلاین برقرار شد. حالا وارد اتاق شو.');}
+    catch(e){supabase=null;toast('اتصال ناموفق: '+(e.message||'تنظیمات را بررسی کن.'));}
+  };
+  async function ensureConnection(){if(supabase)return;const url=localStorage.getItem('dt_url'),key=localStorage.getItem('dt_key');if(!url||!key)throw new Error('اول تنظیمات اتصال آنلاین را وارد کن.');await connect(url,key);}
+  async function enterRoom(mode){
+    const name=$('displayName').value.trim(),code=$('roomCode').value.trim().toUpperCase();
+    if(!name||code.length<4||!/^[A-Z0-9_-]+$/.test(code)){toast('نام و کد معتبر (۴ تا ۱۲ حرف یا عدد انگلیسی) وارد کن.');return;}
+    try{
+      await ensureConnection();
+      const rpc=mode==='create'?'create_room':'join_room';
+      const {data,error}=await supabase.rpc(rpc,{p_code:code,p_display_name:name});
+      if(error)throw error;
+      const row=Array.isArray(data)?data[0]:data;
+      if(!row?.room_id)throw new Error('پاسخ اتاق معتبر نبود.');
+      roomId=row.room_id;myMemberId=row.member_id;me={display_name:name,user_id:myUid};room={code};
+      localStorage.setItem('dt_last_room',code);closeModal('roomModal');
+      await loadRoom();subscribe();toast(mode==='create'?'اتاق ساخته شد؛ کد را برای نفر دوم بفرست.':'به اتاق پیوستی!');
+    }catch(e){toast(e.message||'ورود به اتاق انجام نشد.');}
+  }
+  $('createRoom').onclick=()=>enterRoom('create');$('joinRoom').onclick=()=>enterRoom('join');
+  async function loadRoom(){
+    const [mr,sr]=await Promise.all([
+      supabase.from('room_members').select('user_id,display_name,joined_at').eq('room_id',roomId).order('joined_at'),
+      supabase.from('study_states').select('*').eq('room_id',roomId)
+    ]);
+    if(mr.error)throw mr.error;if(sr.error)throw sr.error;
+    members=mr.data||[];states={};(sr.data||[]).forEach(s=>states[s.user_id]=s);
+    const {data:r}=await supabase.from('rooms').select('code').eq('id',roomId).single();if(r)room=r;
+    if(!states[myUid]){const {error}=await supabase.from('study_states').upsert({room_id:roomId,user_id:myUid,total_seconds:0,is_running:false,started_at:null},{onConflict:'room_id,user_id'});if(error)throw error;}
+    render();await loadChat();await loadHistory();
+  }
+  function subscribe(){
+    if(channel)supabase.removeChannel(channel);if(chatChannel)supabase.removeChannel(chatChannel);
+    channel=supabase.channel('room-'+roomId)
+      .on('postgres_changes',{event:'*',schema:'public',table:'study_states',filter:'room_id=eq.'+roomId},payload=>{const row=payload.new;if(row?.user_id)states[row.user_id]=row;render();})
+      .on('postgres_changes',{event:'*',schema:'public',table:'room_members',filter:'room_id=eq.'+roomId},()=>loadRoom().catch(e=>toast(e.message)))
+      .subscribe();
+    chatChannel=supabase.channel('chat-'+roomId)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'room_id=eq.'+roomId},payload=>appendMessage(payload.new))
+      .subscribe();
+  }
+  async function persistTimer(){
+    if(!roomId||!supabase)return;
+    const total=Math.floor(currentSeconds());
+    const payload={room_id:roomId,user_id:myUid,total_seconds:total,is_running:running,started_at:running?new Date(startedAt).toISOString():null,updated_at:new Date().toISOString()};
+    const {error}=await supabase.from('study_states').upsert(payload,{onConflict:'room_id,user_id'});if(error)toast('ذخیره تایمر ناموفق بود: '+error.message);
+  }
+  $('startBtn').onclick=async()=>{if(running||!roomId)return;running=true;startedAt=Date.now();await persistTimer();render();};
+  $('pauseBtn').onclick=async()=>{if(!running)return;mySeconds=currentSeconds();running=false;startedAt=null;await persistTimer();render();};
+  setInterval(()=>{if(running)render();},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roomId)loadRoom().catch(()=>{});});
+  function appendMessage(m){
+    if($('chatMessages').querySelector('.small-muted'))$('chatMessages').innerHTML='';
+    if($('chatMessages').querySelector(`[data-mid="${m.id}"]`))return;
+    const node=document.createElement('div');node.className='msg'+(m.user_id===myUid?' mine':'');node.dataset.mid=m.id;
+    const who=document.createElement('div');who.textContent=m.display_name||'عضو اتاق';
+    const body=document.createElement('div');body.textContent=m.body;
+    const meta=document.createElement('div');meta.className='msg-meta';meta.textContent=new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+    node.append(who,body,meta);$('chatMessages').append(node);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+  }
+  async function loadChat(){const {data,error}=await supabase.from('chat_messages').select('*').eq('room_id',roomId).order('created_at',{ascending:true}).limit(100);if(error)throw error;$('chatMessages').innerHTML='';if(!data?.length){$('chatMessages').innerHTML='<div class="small-muted" style="text-align:center;margin:auto">هنوز پیامی نیست. اولین پیام رو بفرست!</div>';return;}data.forEach(appendMessage);}
+  $('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatInput').value.trim();if(!body)return;if(!roomId)return toast('برای چت، اول وارد اتاق شو.');const {error}=await supabase.from('chat_messages').insert({room_id:roomId,user_id:myUid,display_name:me.display_name,body});if(error)toast('ارسال پیام ناموفق بود: '+error.message);else $('chatInput').value='';};
+  async function loadHistory(){
+    if(!roomId||!supabase)return;
+    const {data,error}=await supabase.from('daily_totals').select('*').eq('room_id',roomId).order('day_key',{ascending:false}).limit(30);
+    if(error){$('historyList').innerHTML='<div class="small-muted">تاریخچه پس از اجرای نسخه کامل پایگاه داده در دسترس قرار می‌گیرد.</div>';return;}
+    $('historyList').innerHTML='';
+    if(!data?.length){$('historyList').innerHTML='<div class="small-muted">هنوز گزارشی ثبت نشده است.</div>';return;}
+    data.forEach(row=>{const member=members.find(m=>m.user_id===row.user_id);const el=document.createElement('div');el.className='history-row';const a=document.createElement('b');a.textContent=(member?.display_name||'عضو')+' · '+row.day_key;const b=document.createElement('span');b.textContent=fmt(row.total_seconds);el.append(a,b);$('historyList').append(el);});
+  }
+  // Reload stored settings, but do not silently create or join rooms.
+  const savedUrl=localStorage.getItem('dt_url'),savedKey=localStorage.getItem('dt_key');
+  if(savedUrl&&savedKey){connect(savedUrl,savedKey).then(()=>{$('connectionState').textContent='آماده ورود به اتاق';}).catch(()=>{$('connectionState').textContent='نیازمند تنظیم مجدد';});}
+  const last=localStorage.getItem('dt_last_room');if(last)$('roomCode').value=last;
+  render();
+})();
+</script>
+</body>
+</html>
