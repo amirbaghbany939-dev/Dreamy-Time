@@ -125,44 +125,54 @@ alter table public.study_states enable row level security;
 alter table public.chat_messages enable row level security;
 alter table public.daily_totals enable row level security;
 
+create or replace function public.is_room_member(p_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists(select 1 from public.room_members where room_id=p_room_id and user_id=auth.uid());
+$$;
+
 drop policy if exists "room members can view their room" on public.rooms;
 create policy "room members can view their room" on public.rooms for select to authenticated
-using (exists(select 1 from room_members m where m.room_id=rooms.id and m.user_id=auth.uid()));
+using (public.is_room_member(id));
 
 drop policy if exists "members can view room members" on public.room_members;
 create policy "members can view room members" on public.room_members for select to authenticated
-using (exists(select 1 from room_members mine where mine.room_id=room_members.room_id and mine.user_id=auth.uid()));
+using (public.is_room_member(room_id));
 
 drop policy if exists "members can view study states" on public.study_states;
 create policy "members can view study states" on public.study_states for select to authenticated
-using (exists(select 1 from room_members m where m.room_id=study_states.room_id and m.user_id=auth.uid()));
+using (public.is_room_member(room_id));
 
 drop policy if exists "users can insert own study state" on public.study_states;
 create policy "users can insert own study state" on public.study_states for insert to authenticated
-with check (user_id=auth.uid() and exists(select 1 from room_members m where m.room_id=study_states.room_id and m.user_id=auth.uid()));
+with check (user_id=auth.uid() and public.is_room_member(room_id));
 
 drop policy if exists "users can update own study state" on public.study_states;
 create policy "users can update own study state" on public.study_states for update to authenticated
-using (user_id=auth.uid() and exists(select 1 from room_members m where m.room_id=study_states.room_id and m.user_id=auth.uid()))
-with check (user_id=auth.uid() and exists(select 1 from room_members m where m.room_id=study_states.room_id and m.user_id=auth.uid()));
+using (user_id=auth.uid() and public.is_room_member(room_id))
+with check (user_id=auth.uid() and public.is_room_member(room_id));
 
 drop policy if exists "members can read room chat" on public.chat_messages;
 create policy "members can read room chat" on public.chat_messages for select to authenticated
-using (exists(select 1 from room_members m where m.room_id=chat_messages.room_id and m.user_id=auth.uid()));
+using (public.is_room_member(room_id));
 
 drop policy if exists "members can send own chat" on public.chat_messages;
 create policy "members can send own chat" on public.chat_messages for insert to authenticated
-with check (user_id=auth.uid() and exists(select 1 from room_members m where m.room_id=chat_messages.room_id and m.user_id=auth.uid()));
+with check (user_id=auth.uid() and public.is_room_member(room_id));
 
 drop policy if exists "members can read daily totals" on public.daily_totals;
 create policy "members can read daily totals" on public.daily_totals for select to authenticated
-using (exists(select 1 from room_members m where m.room_id=daily_totals.room_id and m.user_id=auth.uid()));
+using (public.is_room_member(room_id));
 
 grant usage on schema public to authenticated;
 grant select on public.rooms, public.room_members, public.study_states, public.chat_messages, public.daily_totals to authenticated;
 grant insert, update on public.study_states to authenticated;
 grant insert on public.chat_messages to authenticated;
-grant execute on function public.create_room(text,text), public.join_room(text,text) to authenticated;
+grant execute on function public.create_room(text,text), public.join_room(text,text), public.is_room_member(uuid) to authenticated;
 
 do $$
 begin
