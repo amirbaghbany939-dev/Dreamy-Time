@@ -231,9 +231,23 @@
   }
   // Reload stored settings, but do not silently create or join rooms.
   const savedUrl=localStorage.getItem('dt_url'),savedKey=localStorage.getItem('dt_key');
-  if(savedUrl&&savedKey){connect(savedUrl,savedKey).then(()=>{$('connectionState').textContent='آماده ورود به اتاق';}).catch(()=>{$('connectionState').textContent='نیازمند تنظیم مجدد';});}
-  const last=localStorage.getItem('dt_last_room');if(last)$('roomCode').value=last;
-  if(last){const savedName=localStorage.getItem('dt_display_name');if(savedName)$('displayName').value=savedName;}
+  const last=localStorage.getItem('dt_last_room');
+  const savedName=localStorage.getItem('dt_display_name');
+  if(last)$('roomCode').value=last;
+  if(savedName)$('displayName').value=savedName;
+  async function restoreLastRoom(){
+    if(!last||!savedName)return;
+    const {data,error}=await supabase.rpc('join_room',{p_code:last,p_display_name:savedName});
+    if(error)throw error;
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row?.room_id)throw new Error('بازیابی اتاق انجام نشد.');
+    roomId=row.room_id;myMemberId=row.member_id;me={display_name:savedName,user_id:myUid};room={code:last};
+    await loadRoom();subscribe();
+  }
+  if(savedUrl&&savedKey){
+    connect(savedUrl,savedKey).then(async()=>{await restoreLastRoom();$('connectionState').textContent='اتصال برقرار است';})
+      .catch(()=>{$('connectionState').textContent='برای اتصال، تنظیمات را بررسی کن';});
+  }
   render();
 })();
 </script>
