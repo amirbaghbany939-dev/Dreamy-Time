@@ -230,7 +230,10 @@
     data.forEach(row=>{const member=members.find(m=>m.user_id===row.user_id);const el=document.createElement('div');el.className='history-row';const a=document.createElement('b');a.textContent=(member?.display_name||'عضو')+' · '+row.day_key;const b=document.createElement('span');b.textContent=fmt(row.total_seconds);el.append(a,b);$('historyList').append(el);});
   }
   // Reload stored settings, but do not silently create or join rooms.
-  const savedUrl=localStorage.getItem('dt_url'),savedKey=localStorage.getItem('dt_key');
+  const PROJECT_URL="https://fjmbupoqtluhjnchnpqx.supabase.co", PUBLISHABLE_KEY="sb_publishable_H1yf_sKAj6UxVf6vjHEgqw_tONOtFWO";
+  const savedUrl=localStorage.getItem('dt_url')||PROJECT_URL,savedKey=localStorage.getItem('dt_key')||PUBLISHABLE_KEY;
+  $('supabaseUrl').value=savedUrl; $('supabaseKey').value=savedKey;
+  localStorage.setItem('dt_url',savedUrl); localStorage.setItem('dt_key',savedKey);
   const last=localStorage.getItem('dt_last_room');
   const savedName=localStorage.getItem('dt_display_name');
   if(last)$('roomCode').value=last;
